@@ -1,0 +1,70 @@
+{% extends "master.html" %}
+{% load static %}
+
+{% block title %}Track Expenses{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'expense.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="header-actions">
+        <a href="{% url 'expense:home' %}" class="home">← Back to home</a>
+    </div>
+
+    <section class="expense-budget" aria-label="Budget">
+        <p>Budget: <strong>{{ budget_amount|floatformat:2 }} MMK</strong></p>
+    </section>
+
+    <div class="expense-chart-container">
+        <canvas class="expense-chart" id="expense-chart"></canvas>
+    </div>
+    {{ expenses_data|json_script:"expense-data" }}
+
+    <div class="expense-list-controls">
+        <div class="btn-group dropdown sort-dropdown">
+            <button class="btn dropdown-toggle" type="button"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                Unordered
+            </button>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item decend" href="#">Descending Order</a></li>
+                <li><a class="dropdown-item ascend" href="#">Ascending Order</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <ol class="list-group list-group-numbered expense-list">
+        {% for expense in expenses %}
+        <li class="list-group-item d-flex justify-content-between align-items-start expense-item" data-amount="{{ expense.amount }}">
+            <div class="ms-2 me-auto">
+                <div class="fw-bold">{{ expense.name }}</div>
+                {{ expense.amount|floatformat:2 }} MMK
+                <div>{{ expense.description|default:"No notes available" }}</div>
+                <div>{{ expense.date|date:"M j, Y" }}</div>
+                <small class="text-muted">{{ expense.category }} · {{ expense.payment_method }}</small>
+            </div>
+            <form action="{% url 'expense:delete_expense' expense.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">Delete</button>
+            </form>
+        </li>
+        {% empty %}
+        <li class="list-group-item empty-item">No expenses found.</li>
+        {% endfor %}
+    </ol>
+
+    {% if expenses %}
+    <form action="{% url 'expense:delete_all_expenses' %}" method="post" class="delete-all-form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-delete">Delete All Expenses</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+<script src="{% static 'expense.js' %}"></script>
+{% endblock %}

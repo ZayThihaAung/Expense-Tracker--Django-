@@ -1,0 +1,38 @@
+from django.db import models
+
+
+class Budget(models.Model):
+    amount = models.DecimalField(max_digits=16, decimal_places=2, default=0)
+
+    def __str__(self):
+        return f"Budget: {self.amount}"
+
+
+class Expense(models.Model):
+    CATEGORY_CHOICES = [
+        ("Food", "Food"),
+        ("Transportation", "Transportation"),
+        ("Entertainment", "Entertainment"),
+        ("Education", "Education"),
+        ("Utilities", "Utilities"),
+        ("Other", "Other"),
+    ]
+    PAYMENT_METHOD_CHOICES = [
+        ("Cash", "Cash"),
+        ("Credit Card", "Credit Card"),
+        ("Bank Transfer", "Bank Transfer"),
+    ]
+
+    name = models.CharField(max_length=100)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    date = models.DateField()
+    description = models.TextField(blank=True)
+    category = models.CharField(max_length=50, choices=CATEGORY_CHOICES, default="Food")
+    payment_method = models.CharField(
+        max_length=30,
+        choices=PAYMENT_METHOD_CHOICES,
+        default="Cash",
+    )
+
+    def __str__(self):
+        return f"{self.name} - {self.amount} - {self.date} - {self.category}"
