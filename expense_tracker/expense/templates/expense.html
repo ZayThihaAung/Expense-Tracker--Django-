@@ -41,6 +41,8 @@
             <div class="ms-2 me-auto">
                 <div class="fw-bold">{{ expense.name }}</div>
                 {{ expense.amount|floatformat:2 }} MMK
+                {% if expense.vendor %}<div>Store / Vendor: {{ expense.vendor }}</div>{% endif %}
+                {% if expense.location %}<div>Location: {{ expense.location }}</div>{% endif %}
                 <div>{{ expense.description|default:"No notes available" }}</div>
                 <div>{{ expense.date|date:"M j, Y" }}</div>
                 <small class="text-muted">{{ expense.category }} · {{ expense.payment_method }}</small>
@@ -66,5 +68,5 @@
 
 {% block extra_js %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
-<script src="{% static 'expense.js' %}"></script>
+<script src="{% static 'expense.js' %}?v=20261130-1"></script>
 {% endblock %}

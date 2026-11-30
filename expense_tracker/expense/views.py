@@ -34,7 +34,12 @@ def expense(request):
     expenses = Expense.objects.order_by("-date", "-id")
     budget, _ = Budget.objects.get_or_create(pk=1)
     expenses_data = [
-        {"name": item.name, "amount": str(item.amount)}
+        {
+            "name": item.name,
+            "vendor": item.vendor,
+            "category": item.category,
+            "amount": str(item.amount),
+        }
         for item in expenses
     ]
     return render(
@@ -78,12 +83,18 @@ def create_expense(request):
         return JsonResponse({"error": "Enter a valid positive expense amount (up to 2 decimal places)."}, status=400)
 
     name = request.POST.get("name", "").strip()
+    vendor = request.POST.get("vendor", "").strip()
+    location = request.POST.get("location", "").strip()
     category = request.POST.get("category", "Food")
     payment_method = request.POST.get("payment_method", "Cash")
     if not name:
         return JsonResponse({"error": "Enter the product name."}, status=400)
     if len(name) > 100:
         return JsonResponse({"error": "Product name must be 100 characters or fewer."}, status=400)
+    if len(vendor) > 100:
+        return JsonResponse({"error": "Store or vendor name must be 100 characters or fewer."}, status=400)
+    if len(location) > 200:
+        return JsonResponse({"error": "Location must be 200 characters or fewer."}, status=400)
     if category not in dict(Expense.CATEGORY_CHOICES):
         return JsonResponse({"error": "Choose a valid expense category."}, status=400)
     if payment_method not in dict(Expense.PAYMENT_METHOD_CHOICES):
@@ -93,6 +104,8 @@ def create_expense(request):
         budget, _ = Budget.objects.select_for_update().get_or_create(pk=1)
         expense = Expense.objects.create(
             name=name,
+            vendor=vendor,
+            location=location,
             amount=amount,
             date=timezone.localdate(),
             description=request.POST.get("description", "").strip(),

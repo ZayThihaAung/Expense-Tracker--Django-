@@ -26,6 +26,7 @@ class ExpenseTrackerTests(TestCase):
         self.assertContains(response, "1000.00 MMK")
         self.assertNotContains(response, "Remaining:")
         self.assertContains(response, "brand_logo.png")
+        self.assertEqual(response.context["expenses_data"][0]["category"], "Food")
 
     def test_budget_deposits_accumulate(self):
         url = reverse("expense:add_budget")
@@ -77,6 +78,8 @@ class ExpenseTrackerTests(TestCase):
             reverse("expense:create_expense"),
             {
                 "name": "Lunch",
+                "vendor": "Corner Market",
+                "location": "Downtown",
                 "amount": "4500.00",
                 "description": "Work lunch",
                 "category": "Food",
@@ -90,9 +93,31 @@ class ExpenseTrackerTests(TestCase):
         self.assertEqual(Budget.objects.get(pk=1).amount, Decimal("500.00"))
         expense = Expense.objects.get(pk=response.json()["id"])
         self.assertEqual(expense.name, "Lunch")
+        self.assertEqual(expense.vendor, "Corner Market")
+        self.assertEqual(expense.location, "Downtown")
         self.assertEqual(expense.amount, Decimal("4500.00"))
         self.assertEqual(expense.description, "Work lunch")
-        self.assertContains(self.client.get(reverse("expense:expense")), "Lunch")
+        expense_page = self.client.get(reverse("expense:expense"))
+        self.assertContains(expense_page, "Lunch")
+        self.assertContains(expense_page, "Corner Market")
+        self.assertContains(expense_page, "Downtown")
+        self.assertEqual(expense_page.context["expenses_data"][0]["category"], "Food")
+
+    def test_expense_vendor_and_location_are_optional(self):
+        response = self.client.post(
+            reverse("expense:create_expense"),
+            {
+                "name": "Bus fare",
+                "amount": "500.00",
+                "category": "Transportation",
+                "payment_method": "Cash",
+            },
+        )
+
+        self.assertEqual(response.status_code, 201)
+        expense = Expense.objects.get(pk=response.json()["id"])
+        self.assertEqual(expense.vendor, "")
+        self.assertEqual(expense.location, "")
 
     def test_expenses_are_deleted_only_after_post(self):
         Budget.objects.create(pk=1, amount=Decimal("-500.00"))

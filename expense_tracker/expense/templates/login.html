@@ -1,0 +1,62 @@
+
+{% extends "master.html" %}
+{% load static %}
+
+{% block title %}Login{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'login.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1 id="auth-title">Welcome to Expense Tracker</h1>
+    <p class="auth-subtitle">
+        Log in to track budgets or manage your entries.
+    </p>
+
+    <div class="toggle-container">
+        <button type="button" class="toggle-btn active"
+                id="btn-signin" onclick="setMode('signin')">
+            Sign in
+        </button>
+
+        <button type="button" class="toggle-btn"
+                id="btn-signup" onclick="setMode('signup')">
+            Sign up
+        </button>
+    </div>
+
+    <form id="auth-form" method="post">
+        {% csrf_token %}
+
+        <div class="form-group hidden" id="group-username">
+            <label for="username">Username</label>
+            <input type="text" id="username"
+                   name="username" placeholder="Your display name">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email"
+                   placeholder="mina@gmail.com" required>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" class="submit-btn" id="btn-submit">
+            Sign in
+        </button>
+    </form>
+
+    <div id="message-box" class="message"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'login.js' %}"></script>
+{% endblock %}

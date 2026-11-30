@@ -40,18 +40,26 @@ document.querySelectorAll('.expense-item form').forEach((form) => {
 });
 
 if (expenses.length) {
+    const categoryTotals = new Map();
+    expenses.forEach((expense) => {
+        const category = expense.category || 'Other';
+        categoryTotals.set(category, (categoryTotals.get(category) || 0) + Number(expense.amount));
+    });
+    const categories = Array.from(categoryTotals.entries())
+        .sort((first, second) => second[1] - first[1]);
+
     new Chart(canvas, {
-        type: 'bar',
+        type: 'horizontalBar',
         data: {
-            labels: expenses.map((item) => item.name),
+            labels: categories.map(([category]) => category),
             datasets: [{
-                label: 'Expense amount (MMK)',
-                data: expenses.map((item) => Number(item.amount)),
-                backgroundColor: expenses.map((item) =>
-                    Number(item.amount) > 20000 ? 'rgba(255, 99, 132, 0.2)' : 'rgba(0, 123, 255, 0.2)'
+                label: 'Total spent by category (MMK)',
+                data: categories.map(([, total]) => total),
+                backgroundColor: categories.map(([, total]) =>
+                    total > 20000 ? 'rgba(255, 99, 132, 0.2)' : 'rgba(0, 123, 255, 0.2)'
                 ),
-                borderColor: expenses.map((item) =>
-                    Number(item.amount) > 20000 ? 'rgba(255, 99, 132, 1)' : 'rgba(0, 123, 255, 1)'
+                borderColor: categories.map(([, total]) =>
+                    total > 20000 ? 'rgba(255, 99, 132, 1)' : 'rgba(0, 123, 255, 1)'
                 ),
                 borderWidth: 1
             }]
@@ -61,7 +69,14 @@ if (expenses.length) {
             maintainAspectRatio: false,
             title: {
                 display: true,
-                text: 'Expense amounts'
+                text: 'Spending by category'
+            },
+            scales: {
+                xAxes: [{
+                    ticks: {
+                        beginAtZero: true
+                    }
+                }]
             }
         }
     });

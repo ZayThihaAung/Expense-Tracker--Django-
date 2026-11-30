@@ -24,6 +24,8 @@ class Expense(models.Model):
     ]
 
     name = models.CharField(max_length=100)
+    vendor = models.CharField(max_length=100, blank=True, default="")
+    location = models.CharField(max_length=200, blank=True, default="")
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateField()
     description = models.TextField(blank=True)
