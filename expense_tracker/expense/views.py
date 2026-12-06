@@ -49,6 +49,7 @@ def expense(request):
             "expenses": expenses,
             "expenses_data": expenses_data,
             "budget_amount": budget.amount,
+            "category_choices": Expense.CATEGORY_CHOICES,
         },
     )
 

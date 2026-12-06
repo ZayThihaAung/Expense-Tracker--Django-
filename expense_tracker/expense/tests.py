@@ -27,6 +27,11 @@ class ExpenseTrackerTests(TestCase):
         self.assertNotContains(response, "Remaining:")
         self.assertContains(response, "brand_logo.png")
         self.assertEqual(response.context["expenses_data"][0]["category"], "Food")
+        self.assertContains(response, 'data-category="Food"')
+        self.assertContains(response, "category-food")
+        self.assertContains(response, "category-transportation")
+        self.assertNotContains(response, "Descending Order")
+        self.assertNotContains(response, "Unordered")
 
     def test_budget_deposits_accumulate(self):
         url = reverse("expense:add_budget")

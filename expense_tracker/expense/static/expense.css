@@ -4,7 +4,16 @@ body {
 }
 form { margin-bottom: 20px; }
 
-.home{
+.header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-direction: row;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.home {
     color: #8c6d53;
     text-decoration: none;
     font-size: 15px;
@@ -12,18 +21,18 @@ form { margin-bottom: 20px; }
 }
 
 .expense-budget {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    margin: 20px 0;
-    padding: 14px 18px;
+    margin: 0;
+    padding: 7px 12px;
     border: 1px solid #E2DED8;
-    border-radius: 14px;
+    border-radius: 20px;
     background-color: #F7F5F0;
+    color: #333333;
+    font-size: 0.9rem;
+    white-space: nowrap;
 }
 
-.expense-budget p {
-    margin: 0;
+.expense-budget strong {
+    color: #111111;
 }
 
 .expense-chart-container {
@@ -39,36 +48,90 @@ form { margin-bottom: 20px; }
     height: 100% !important;
 }
 
-.expense-list-controls {
+.category-filters {
     display: flex;
-    justify-content: flex-end;
-    width: 100%;
-    margin: 0 auto 12px;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 12px;
+    margin-bottom: 8px;
 }
 
-.sort-dropdown {
-    width: auto;
-    margin: 0;
-    padding: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-}
-
-.sort-dropdown .dropdown-toggle {
-    color: #111111;
-    border: 1px solid #E2DED8;
+.category-filter {
+    flex: 0 0 auto;
+    border: 1px solid transparent;
     border-radius: 20px;
-    padding: 8px 16px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0.78;
 }
 
-.sort-dropdown .dropdown-toggle:hover {
-    background-color: #FAF9F6;
+.category-filter:hover,
+.category-filter.active {
+    opacity: 1;
+    border-color: currentColor;
+}
+
+.category-badge {
+    display: inline-block;
+    border-radius: 12px;
+    padding: 3px 9px;
+    font-weight: 600;
+}
+
+.category-all {
+    color: #333333;
+    background: #F1F1F1;
+}
+
+.category-food {
+    color: #9A4D00;
+    background: #FFE0B2;
+}
+
+.category-entertainment {
+    color: #6A3A91;
+    background: #EADCF8;
+}
+
+.category-transportation {
+    color: #176B59;
+    background: #D5F2E8;
+}
+
+.category-education {
+    color: #2056A3;
+    background: #DCE9FF;
+}
+
+.category-utilities {
+    color: #8A3D57;
+    background: #F8DDE5;
+}
+
+.category-other {
+    color: #555555;
+    background: #E8E8E8;
+}
+
+.expense-metadata {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
 }
 
 .expense-list {
     width: 100%;
     margin: 0 auto;
     padding: 0;
+}
+
+.expense-item[hidden],
+.empty-item[hidden] {
+    display: none !important;
 }
 
 .btn-delete {
@@ -163,17 +226,11 @@ form { margin-bottom: 20px; }
 }
 
 @media (max-width: 600px) {
-    .expense-budget {
-        flex-direction: column;
-        gap: 6px;
-    }
-
     .expense-chart-container {
         height: 300px;
     }
 
-    .expense-list,
-    .expense-list-controls {
+    .expense-list {
         padding-right: 8px;
         padding-left: 8px;
     }

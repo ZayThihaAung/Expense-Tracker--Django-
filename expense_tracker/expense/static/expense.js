@@ -1,26 +1,48 @@
 const listTag = document.querySelector('.list-group');
-const ascendTag = document.querySelector('.ascend');
-const descendTag = document.querySelector('.decend');
 const canvas = document.querySelector('.expense-chart');
 const expenses = JSON.parse(document.getElementById('expense-data').textContent);
 
-const sortExpenses = (ascending) => {
-    const items = Array.from(listTag.querySelectorAll('.expense-item'));
-    items.sort((first, second) => {
-        const difference = Number(first.dataset.amount) - Number(second.dataset.amount);
-        return ascending ? difference : -difference;
-    });
-    items.forEach((item) => listTag.append(item));
+const filterButtons = document.querySelectorAll('.category-filter');
+const expenseItems = Array.from(listTag.querySelectorAll('.expense-item'));
+const noExpensesItem = listTag.querySelector('.empty-item');
+const emptyFilterMessage = document.createElement('li');
+emptyFilterMessage.className = 'list-group-item empty-item';
+emptyFilterMessage.textContent = 'No expenses in this category.';
+emptyFilterMessage.hidden = true;
+listTag.append(emptyFilterMessage);
+
+const categoryColors = {
+    Food: { background: '#FFE0B2', border: '#9A4D00' },
+    Entertainment: { background: '#EADCF8', border: '#6A3A91' },
+    Transportation: { background: '#D5F2E8', border: '#176B59' },
+    Education: { background: '#DCE9FF', border: '#2056A3' },
+    Utilities: { background: '#F8DDE5', border: '#8A3D57' },
+    Other: { background: '#E8E8E8', border: '#555555' }
 };
 
-ascendTag.addEventListener('click', (event) => {
-    event.preventDefault();
-    sortExpenses(true);
-});
+filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+        const selectedCategory = button.dataset.category;
+        let visibleCount = 0;
 
-descendTag.addEventListener('click', (event) => {
-    event.preventDefault();
-    sortExpenses(false);
+        expenseItems.forEach((item) => {
+            const matches = selectedCategory === 'all' || item.dataset.category === selectedCategory;
+            item.hidden = !matches;
+            if (matches) {
+                visibleCount += 1;
+            }
+        });
+
+        if (noExpensesItem) {
+            noExpensesItem.hidden = selectedCategory !== 'all';
+        }
+        emptyFilterMessage.hidden = selectedCategory === 'all' || visibleCount > 0;
+        filterButtons.forEach((filterButton) => {
+            const isActive = filterButton === button;
+            filterButton.classList.toggle('active', isActive);
+            filterButton.setAttribute('aria-pressed', String(isActive));
+        });
+    });
 });
 
 document.querySelectorAll('.delete-all-form').forEach((form) => {
@@ -55,11 +77,11 @@ if (expenses.length) {
             datasets: [{
                 label: 'Total spent by category (MMK)',
                 data: categories.map(([, total]) => total),
-                backgroundColor: categories.map(([, total]) =>
-                    total > 20000 ? 'rgba(255, 99, 132, 0.2)' : 'rgba(0, 123, 255, 0.2)'
+                backgroundColor: categories.map(([category]) =>
+                    (categoryColors[category] || categoryColors.Other).background
                 ),
-                borderColor: categories.map(([, total]) =>
-                    total > 20000 ? 'rgba(255, 99, 132, 1)' : 'rgba(0, 123, 255, 1)'
+                borderColor: categories.map(([category]) =>
+                    (categoryColors[category] || categoryColors.Other).border
                 ),
                 borderWidth: 1
             }]
