@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Budget, Expense
 
@@ -9,7 +10,10 @@ from .models import Budget, Expense
 class ExpenseTrackerTests(TestCase):
     def test_home_and_expense_pages_render(self):
         self.assertEqual(self.client.get(reverse("expense:home")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("expense:expense")).status_code, 200)
+        expense_response = self.client.get(reverse("expense:expense"))
+        self.assertEqual(expense_response.status_code, 200)
+        self.assertContains(expense_response, 'class="modal-dialog modal-dialog-centered"')
+        self.assertContains(expense_response, 'name="refund-choice"')
 
     def test_expense_page_displays_current_budget(self):
         Budget.objects.create(pk=1, amount=Decimal("1000.00"))
@@ -86,6 +90,7 @@ class ExpenseTrackerTests(TestCase):
                 "vendor": "Corner Market",
                 "location": "Downtown",
                 "amount": "4500.00",
+                "date": "2026-11-30",
                 "description": "Work lunch",
                 "category": "Food",
                 "payment_method": "Cash",
@@ -101,6 +106,7 @@ class ExpenseTrackerTests(TestCase):
         self.assertEqual(expense.vendor, "Corner Market")
         self.assertEqual(expense.location, "Downtown")
         self.assertEqual(expense.amount, Decimal("4500.00"))
+        self.assertEqual(str(expense.date), "2026-11-30")
         self.assertEqual(expense.description, "Work lunch")
         expense_page = self.client.get(reverse("expense:expense"))
         self.assertContains(expense_page, "Lunch")
@@ -123,6 +129,20 @@ class ExpenseTrackerTests(TestCase):
         expense = Expense.objects.get(pk=response.json()["id"])
         self.assertEqual(expense.vendor, "")
         self.assertEqual(expense.location, "")
+        self.assertEqual(expense.date, timezone.localdate())
+
+    def test_invalid_expense_date_is_rejected(self):
+        response = self.client.post(
+            reverse("expense:create_expense"),
+            {
+                "name": "Book",
+                "amount": "20.00",
+                "date": "not-a-date",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(Expense.objects.filter(name="Book").exists())
 
     def test_expenses_are_deleted_only_after_post(self):
         Budget.objects.create(pk=1, amount=Decimal("-500.00"))
@@ -134,12 +154,31 @@ class ExpenseTrackerTests(TestCase):
         )
 
         response = self.client.post(
-            reverse("expense:delete_expense", args=[expense.pk])
+            reverse("expense:delete_expense", args=[expense.pk]),
+            {"refund_budget": "true"},
         )
 
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Expense.objects.filter(pk=expense.pk).exists())
         self.assertEqual(Budget.objects.get(pk=1).amount, Decimal("0.00"))
+
+    def test_deleting_expense_without_refund_keeps_budget_unchanged(self):
+        Budget.objects.create(pk=1, amount=Decimal("250.00"))
+        expense = Expense.objects.create(
+            name="Lunch",
+            amount=Decimal("50.00"),
+            date="2026-11-26",
+            category="Food",
+        )
+
+        response = self.client.post(
+            reverse("expense:delete_expense", args=[expense.pk]),
+            {"refund_budget": "false"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Expense.objects.filter(pk=expense.pk).exists())
+        self.assertEqual(Budget.objects.get(pk=1).amount, Decimal("250.00"))
 
     def test_delete_all_expenses_is_an_explicit_post_action(self):
         Budget.objects.create(pk=1, amount=Decimal("-1000.00"))
@@ -150,8 +189,29 @@ class ExpenseTrackerTests(TestCase):
             category="Food",
         )
 
-        response = self.client.post(reverse("expense:delete_all_expenses"))
+        response = self.client.post(
+            reverse("expense:delete_all_expenses"),
+            {"refund_budget": "true"},
+        )
 
         self.assertEqual(response.status_code, 302)
         self.assertFalse(Expense.objects.exists())
         self.assertEqual(Budget.objects.get(pk=1).amount, Decimal("0.00"))
+
+    def test_deleting_all_expenses_without_refund_keeps_budget_unchanged(self):
+        Budget.objects.create(pk=1, amount=Decimal("250.00"))
+        Expense.objects.create(
+            name="Coffee",
+            amount=Decimal("100.00"),
+            date="2026-11-26",
+            category="Food",
+        )
+
+        response = self.client.post(
+            reverse("expense:delete_all_expenses"),
+            {"refund_budget": "false"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(Expense.objects.exists())
+        self.assertEqual(Budget.objects.get(pk=1).amount, Decimal("250.00"))

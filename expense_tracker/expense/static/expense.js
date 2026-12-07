@@ -45,20 +45,44 @@ filterButtons.forEach((button) => {
     });
 });
 
-document.querySelectorAll('.delete-all-form').forEach((form) => {
+const deleteModalElement = document.querySelector('#delete-confirmation-modal');
+const deleteModal = bootstrap.Modal.getOrCreateInstance(deleteModalElement);
+const deleteConfirmationMessage = deleteModalElement.querySelector('.delete-confirmation-message');
+const confirmDeleteButton = deleteModalElement.querySelector('.confirm-delete-button');
+let pendingDeleteForm = null;
+
+document.querySelectorAll('.delete-expense-form, .delete-all-form').forEach((form) => {
     form.addEventListener('submit', (event) => {
-        if (!window.confirm('Delete all saved expenses? This cannot be undone.')) {
-            event.preventDefault();
+        event.preventDefault();
+        pendingDeleteForm = form;
+        deleteModalElement.querySelector('#refund-budget-no').checked = true;
+
+        if (form.classList.contains('delete-all-form')) {
+            const total = expenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
+            deleteConfirmationMessage.textContent =
+                `Delete all ${expenses.length} expenses totaling ${total.toLocaleString()} MMK?`;
+        } else {
+            const amount = Number(form.dataset.deleteAmount);
+            deleteConfirmationMessage.textContent =
+                `Delete this expense (${amount.toLocaleString()} MMK)?`;
         }
+
+        deleteModal.show();
     });
 });
 
-document.querySelectorAll('.expense-item form').forEach((form) => {
-    form.addEventListener('submit', (event) => {
-        if (!window.confirm('Delete this expense?')) {
-            event.preventDefault();
-        }
-    });
+confirmDeleteButton.addEventListener('click', () => {
+    if (!pendingDeleteForm) {
+        return;
+    }
+
+    const refundChoice = deleteModalElement.querySelector('input[name="refund-choice"]:checked');
+    if (!refundChoice) {
+        return;
+    }
+
+    pendingDeleteForm.querySelector('input[name="refund_budget"]').value = refundChoice.value;
+    pendingDeleteForm.submit();
 });
 
 if (expenses.length) {

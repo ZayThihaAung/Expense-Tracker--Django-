@@ -1,7 +1,7 @@
 {% extends "master.html" %}
 {% load static %}
 
-{% block title %}Expense Tracker - Home{% endblock %}
+{% block title %}Spendly - Home{% endblock %}
 {% block extra_css %}
     <link rel="stylesheet" type="text/css" href="{% static 'home.css' %}">
 {% endblock %}
@@ -57,39 +57,45 @@
                 {% csrf_token %}
                 <button type="button" class="btn-close close-budget" aria-label="Close"></button>
                 <h5 style="margin-left:20px">Add to Budget</h5>
-                <label class="ib-label spacing" for="budget-input">Amount in MMK</label><br>
-                <input type="number" class="ib-input spacing" id="budget-input" name="amount" min="0.01" step="0.01" required><br>
+                <div class="form-floating spacing">
+                    <input type="number" class="ib-input form-control" id="budget-input" name="amount" min="0.01" step="0.01" placeholder="Amount in MMK" required>
+                    <label for="budget-input">Amount in MMK</label>
+                </div>
                 <button type="submit" class="budget-btn spacing btn btn-success">Add funds</button>
                 <div class="budget-alert spacing" role="alert"></div>
             </form>
         </div>
     </div>
 
-    <form class="expense-form" action="{% url 'expense:create_expense' %}" data-expense-url="{% url 'expense:expense' %}" method="post">
+    <form class="expense-form" id="expense-form" action="{% url 'expense:create_expense' %}" data-expense-url="{% url 'expense:expense' %}" method="post">
     {% csrf_token %}
     <h5 class="title">Fill all inputs to record your expenses.</h5>
     <div class="input-group mb-3">
-        <span class="input-group-text">Amount</span>
         <span class="input-group-text">MMK</span>
-        <input type="number" class="form-control amount" id="amount-input" name="amount" min="0.01" step="0.01" required aria-label="Amount">
+        <div class="form-floating">
+            <input type="number" class="form-control amount" id="amount-input" name="amount" min="0.01" step="0.01" placeholder="Amount" required>
+            <label for="amount-input">Amount</label>
+        </div>
     </div>
-    <div class="input-group mb-3">
-        <span class="input-group-text">Product</span>
-        <span class="input-group-text">Name</span>
-        <input type="text" class="form-control product" id="product-input" name="name" maxlength="100" required aria-label="Bought Product">
+    <div class="form-floating mb-3">
+        <input type="text" class="form-control product" id="product-input" name="name" maxlength="100" placeholder="Product name" required>
+        <label for="product-input">Product name</label>
     </div>
-    <div class="input-group mb-3">
-        <span class="input-group-text">Store / Vendor</span>
-        <input type="text" class="form-control" id="vendor-input" name="vendor" maxlength="100" aria-label="Store or vendor (optional)">
+    <div class="form-floating mb-3">
+        <input type="text" class="form-control" id="vendor-input" name="vendor" maxlength="100" placeholder="Store or vendor">
+        <label for="vendor-input">Store / Vendor</label>
     </div>
-    <div class="input-group mb-3">
-        <span class="input-group-text">Location</span>
-        <input type="text" class="form-control" id="location-input" name="location" maxlength="200" aria-label="Geographic location (optional)">
+    <div class="form-floating mb-3">
+        <input type="text" class="form-control" id="location-input" name="location" maxlength="200" placeholder="Location">
+        <label for="location-input">Geographic location</label>
     </div>
-    <div class="input-group mb-3">
-        <span class="input-group-text">Description</span>
-        <span class="input-group-text">Note</span>
-        <input type="text" class="form-control describe" id="description-input" name="description" aria-label="Description">
+    <div class="form-floating mb-3">
+        <input type="text" class="form-control describe" id="description-input" name="description" placeholder="Description">
+        <label for="description-input">Description</label>
+    </div>
+    <div class="form-floating mb-3">
+        <input type="date" class="form-control" id="date-input" name="date" placeholder="Date">
+        <label for="date-input">Date (defaults to today)</label>
     </div>
 
     <input type="hidden" name="payment_method" class="payment-value" value="Cash">
@@ -116,16 +122,18 @@
         </ul>
     </div><br>
 
-    <button type="submit" class="btn sumit-btn">Submit</button>
     <div class="alert-container" role="status"></div>
     </form>
-    <form action="{% url 'expense:reset_budget' %}" method="post" class="reset-budget-form">
-        {% csrf_token %}
-        <button type="submit" class="btn reset-bd">Reset Budget</button>
-    </form>
+    <div class="form-actions">
+        <button type="submit" form="expense-form" class="btn sumit-btn">Submit</button>
+        <form action="{% url 'expense:reset_budget' %}" method="post" class="reset-budget-form">
+            {% csrf_token %}
+            <button type="submit" class="btn reset-bd">Reset Budget</button>
+        </form>
+    </div>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'home.js' %}?v=20261128-2"></script>
+<script src="{% static 'home.js' %}?v=20261207-1"></script>
 {% endblock %}

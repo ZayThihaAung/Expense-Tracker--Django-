@@ -7,7 +7,6 @@ body {
 
 .input-group{
     position: relative;
-    top: 30px;
     padding: 0px 0px;
     margin: 0%;
 }
@@ -90,6 +89,17 @@ body {
     box-shadow: 0 0 0 1px #2B7FFF !important;
 }
 
+.form-floating > .form-control {
+    height: calc(3.5rem + 2px);
+    min-height: calc(3.5rem + 2px);
+    padding: 1.625rem 0.75rem 0.625rem !important;
+}
+
+.input-group > .form-floating {
+    flex: 1 1 auto;
+    width: 1%;
+}
+
 .input-group-text {
     background-color: #F1EDE6 !important;
     border: 1px solid #E2DED8 !important;
@@ -152,6 +162,23 @@ body {
 
 .reset-bd, .payment, .category, .sumit-btn{
     margin-top: 30px;
+}
+
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.form-actions .sumit-btn,
+.form-actions .reset-bd {
+    position: static;
+    margin: 0;
+}
+
+.form-actions .reset-budget-form {
+    margin: 0;
 }
 
 .alert{
@@ -307,18 +334,6 @@ body {
        margin-left: 10%;
     }
 
-    .sumit-btn{
-        position: relative;
-        top: 40px;
-        margin-left: 6px;
-    }
-
-    .reset-bd{
-        position: relative;
-        left: 65%;
-        top: 40px;
-    }
-
     .alert{
         top: 70px;
     }
@@ -371,9 +386,18 @@ body {
        margin-left: 4%;
     }
 
-    .sumit-btn{ position: static; display: block; width: 90%; margin: 25px 16px auto; }
+    .form-actions {
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 8px;
+    }
 
-    .reset-bd{ position: static; display:block; width: 90%; margin: 8px auto; }
+    .form-actions .sumit-btn,
+    .form-actions .reset-bd {
+        flex: 1;
+        width: auto;
+        padding: 10px 12px !important;
+    }
 
     .alert{ top: 120px; padding: 0 8px; }
 

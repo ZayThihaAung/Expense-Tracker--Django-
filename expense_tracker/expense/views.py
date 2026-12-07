@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models import F, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.dateparse import parse_date
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -86,6 +87,7 @@ def create_expense(request):
     name = request.POST.get("name", "").strip()
     vendor = request.POST.get("vendor", "").strip()
     location = request.POST.get("location", "").strip()
+    date_value = request.POST.get("date", "").strip()
     category = request.POST.get("category", "Food")
     payment_method = request.POST.get("payment_method", "Cash")
     if not name:
@@ -96,6 +98,9 @@ def create_expense(request):
         return JsonResponse({"error": "Store or vendor name must be 100 characters or fewer."}, status=400)
     if len(location) > 200:
         return JsonResponse({"error": "Location must be 200 characters or fewer."}, status=400)
+    expense_date = parse_date(date_value) if date_value else timezone.localdate()
+    if expense_date is None:
+        return JsonResponse({"error": "Enter a valid expense date."}, status=400)
     if category not in dict(Expense.CATEGORY_CHOICES):
         return JsonResponse({"error": "Choose a valid expense category."}, status=400)
     if payment_method not in dict(Expense.PAYMENT_METHOD_CHOICES):
@@ -108,7 +113,7 @@ def create_expense(request):
             vendor=vendor,
             location=location,
             amount=amount,
-            date=timezone.localdate(),
+            date=expense_date,
             description=request.POST.get("description", "").strip(),
             category=category,
             payment_method=payment_method,
@@ -126,10 +131,11 @@ def create_expense(request):
 @require_POST
 def delete_expense(request, pk):
     with transaction.atomic():
-        budget, _ = Budget.objects.select_for_update().get_or_create(pk=1)
         expense = get_object_or_404(Expense, pk=pk)
-        budget.amount = F("amount") + expense.amount
-        budget.save(update_fields=["amount"])
+        if request.POST.get("refund_budget") == "true":
+            budget, _ = Budget.objects.select_for_update().get_or_create(pk=1)
+            budget.amount = F("amount") + expense.amount
+            budget.save(update_fields=["amount"])
         expense.delete()
     return redirect("expense:expense")
 
@@ -137,9 +143,10 @@ def delete_expense(request, pk):
 @require_POST
 def delete_all_expenses(request):
     with transaction.atomic():
-        budget, _ = Budget.objects.select_for_update().get_or_create(pk=1)
-        total_expenses = Expense.objects.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
-        budget.amount = F("amount") + total_expenses
-        budget.save(update_fields=["amount"])
+        if request.POST.get("refund_budget") == "true":
+            budget, _ = Budget.objects.select_for_update().get_or_create(pk=1)
+            total_expenses = Expense.objects.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+            budget.amount = F("amount") + total_expenses
+            budget.save(update_fields=["amount"])
         Expense.objects.all().delete()
     return redirect("expense:expense")

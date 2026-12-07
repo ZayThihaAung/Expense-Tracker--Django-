@@ -105,7 +105,7 @@ setupDropdown('.category', categoryToggle, '.category-value');
 
 expenseForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const button = expenseForm.querySelector('.sumit-btn');
+    const button = document.querySelector('[form="expense-form"].sumit-btn');
     button.disabled = true;
     alertContainer.textContent = '';
 
