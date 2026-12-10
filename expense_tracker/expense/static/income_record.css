@@ -1,0 +1,103 @@
+.income-record-page {
+    padding-top: 30px;
+}
+
+.income-record-title {
+    margin: 20px 0;
+    color: #111111;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.income-chart-container {
+    position: relative;
+    width: 100%;
+    height: 380px;
+    margin-bottom: 20px;
+}
+
+.income-chart {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.income-category-filters {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 12px;
+    margin-bottom: 8px;
+}
+
+.income-category-filter {
+    flex: 0 0 auto;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0.78;
+}
+
+.income-category-filter:hover,
+.income-category-filter.active {
+    opacity: 1;
+    border-color: currentColor;
+}
+
+.income-category-badge {
+    display: inline-block;
+    border-radius: 12px;
+    padding: 3px 9px;
+    font-weight: 600;
+}
+
+.income-category-all { color: #333333; background: #F1F1F1; }
+.income-category-salary { color: #176B59; background: #D5F2E8; }
+.income-category-freelance { color: #2056A3; background: #DCE9FF; }
+.income-category-business { color: #6A3A91; background: #EADCF8; }
+.income-category-investment { color: #9A4D00; background: #FFE0B2; }
+.income-category-gift { color: #8A3D57; background: #F8DDE5; }
+.income-category-other { color: #555555; background: #E8E8E8; }
+
+.income-metadata {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.income-list {
+    width: 100%;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.income-item[hidden],
+.income-empty-item[hidden] {
+    display: none !important;
+}
+
+.income-amount {
+    color: #176B59;
+}
+
+@media (max-width: 992px) {
+    .income-chart-container {
+        height: 340px;
+    }
+}
+
+@media (max-width: 600px) {
+    .income-chart-container {
+        height: 300px;
+    }
+
+    .income-list {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+}

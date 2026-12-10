@@ -8,7 +8,7 @@ from django.utils.dateparse import parse_date
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .models import Budget, Expense
+from .models import Budget, Expense, Income
 
 
 def _positive_amount(raw_amount, maximum):
@@ -51,6 +51,34 @@ def expense(request):
             "expenses_data": expenses_data,
             "budget_amount": budget.amount,
             "category_choices": Expense.CATEGORY_CHOICES,
+        },
+    )
+
+
+def income(request):
+    budget, _ = Budget.objects.get_or_create(pk=1)
+    return render(request, "income.html", {"budget_amount": budget.amount})
+
+
+def income_record(request):
+    incomes = Income.objects.order_by("-date", "-id")
+    budget, _ = Budget.objects.get_or_create(pk=1)
+    income_data = [
+        {
+            "source": item.source,
+            "category": item.category,
+            "amount": str(item.amount),
+        }
+        for item in incomes
+    ]
+    return render(
+        request,
+        "income_record.html",
+        {
+            "incomes": incomes,
+            "income_data": income_data,
+            "budget_amount": budget.amount,
+            "category_choices": Income.CATEGORY_CHOICES,
         },
     )
 
@@ -129,6 +157,50 @@ def create_expense(request):
 
 
 @require_POST
+def create_income(request):
+    amount = _positive_amount(request.POST.get("amount"), Decimal("99999999.99"))
+    if amount is None:
+        return JsonResponse({"error": "Enter a valid positive income amount (up to 2 decimal places)."}, status=400)
+
+    source = request.POST.get("source", "").strip()
+    date_value = request.POST.get("date", "").strip()
+    category = request.POST.get("category", "Salary")
+    account = request.POST.get("account", "Cash")
+    if not source:
+        return JsonResponse({"error": "Enter an income source."}, status=400)
+    if len(source) > 100:
+        return JsonResponse({"error": "Income source must be 100 characters or fewer."}, status=400)
+    income_date = parse_date(date_value) if date_value else timezone.localdate()
+    if income_date is None:
+        return JsonResponse({"error": "Enter a valid income date."}, status=400)
+    if category not in dict(Income.CATEGORY_CHOICES):
+        return JsonResponse({"error": "Choose a valid income category."}, status=400)
+    if account not in dict(Income.ACCOUNT_CHOICES):
+        return JsonResponse({"error": "Choose a valid account."}, status=400)
+
+    with transaction.atomic():
+        budget, _ = Budget.objects.select_for_update().get_or_create(pk=1)
+        if budget.amount + amount > Decimal("9999999999.99"):
+            return JsonResponse({"error": "The resulting budget is too large."}, status=400)
+        income_record = Income.objects.create(
+            source=source,
+            amount=amount,
+            date=income_date,
+            description=request.POST.get("description", "").strip(),
+            category=category,
+            account=account,
+        )
+        budget.amount = F("amount") + amount
+        budget.save(update_fields=["amount"])
+        budget.refresh_from_db()
+
+    return JsonResponse(
+        {"id": income_record.pk, "budget_amount": str(budget.amount)},
+        status=201,
+    )
+
+
+@require_POST
 def delete_expense(request, pk):
     with transaction.atomic():
         expense = get_object_or_404(Expense, pk=pk)
@@ -150,3 +222,26 @@ def delete_all_expenses(request):
             budget.save(update_fields=["amount"])
         Expense.objects.all().delete()
     return redirect("expense:expense")
+
+
+@require_POST
+def delete_income(request, pk):
+    with transaction.atomic():
+        income_record = get_object_or_404(Income, pk=pk)
+        budget, _ = Budget.objects.select_for_update().get_or_create(pk=1)
+        budget.amount = F("amount") - income_record.amount
+        budget.save(update_fields=["amount"])
+        income_record.delete()
+    return redirect("expense:income_record")
+
+
+@require_POST
+def delete_all_incomes(request):
+    with transaction.atomic():
+        total_income = Income.objects.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+        if total_income:
+            budget, _ = Budget.objects.select_for_update().get_or_create(pk=1)
+            budget.amount = F("amount") - total_income
+            budget.save(update_fields=["amount"])
+        Income.objects.all().delete()
+    return redirect("expense:income_record")

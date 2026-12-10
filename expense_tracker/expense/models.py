@@ -38,3 +38,29 @@ class Expense(models.Model):
 
     def __str__(self):
         return f"{self.name} - {self.amount} - {self.date} - {self.category}"
+
+
+class Income(models.Model):
+    CATEGORY_CHOICES = [
+        ("Salary", "Salary"),
+        ("Freelance", "Freelance"),
+        ("Business", "Business"),
+        ("Investment", "Investment"),
+        ("Gift", "Gift"),
+        ("Other", "Other"),
+    ]
+    ACCOUNT_CHOICES = [
+        ("Cash", "Cash"),
+        ("Bank Transfer", "Bank Transfer"),
+        ("Credit / Debit Card", "Credit / Debit Card"),
+    ]
+
+    source = models.CharField(max_length=100)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    date = models.DateField()
+    description = models.TextField(blank=True)
+    category = models.CharField(max_length=30, choices=CATEGORY_CHOICES, default="Salary")
+    account = models.CharField(max_length=30, choices=ACCOUNT_CHOICES, default="Cash")
+
+    def __str__(self):
+        return f"{self.source} - {self.amount} - {self.date} - {self.category}"

@@ -1,0 +1,90 @@
+{% extends "master.html" %}
+{% load static %}
+
+{% block title %}Spendly - Income Records{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'expense.css' %}">
+<link rel="stylesheet" href="{% static 'income_record.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container income-record-page">
+    <div class="header-actions">
+        <a href="{% url 'expense:income' %}" class="home">← Back to income</a>
+        <p class="expense-budget">Budget: <strong>{{ budget_amount|floatformat:2 }} MMK</strong></p>
+    </div>
+
+    <h1 class="income-record-title">Income Records</h1>
+    {{ income_data|json_script:"income-data" }}
+
+    <div class="income-chart-container">
+        <canvas class="income-chart" id="income-chart" aria-label="Income totals by category" role="img"></canvas>
+    </div>
+
+    <nav class="income-category-filters" aria-label="Filter income by category">
+        <button type="button" class="income-category-filter income-category-all active" data-category="all" aria-pressed="true">All</button>
+        {% for category, label in category_choices %}
+        <button type="button" class="income-category-filter income-category-{{ category|slugify }}" data-category="{{ category }}" aria-pressed="false">{{ label }}</button>
+        {% endfor %}
+    </nav>
+
+    <ol class="list-group list-group-numbered income-list">
+        {% for income in incomes %}
+        <li class="list-group-item d-flex justify-content-between align-items-start income-item" data-category="{{ income.category }}">
+            <div class="ms-2 me-auto">
+                <div class="fw-bold">{{ income.source }}</div>
+                <strong class="income-amount">{{ income.amount|floatformat:2 }} MMK</strong>
+                {% if income.description %}<div>{{ income.description }}</div>{% endif %}
+                <div>{{ income.date|date:"M j, Y" }}</div>
+                <small class="text-muted income-metadata">
+                    <span class="income-category-badge income-category-{{ income.category|slugify }}">{{ income.category }}</span>
+                    <span>{{ income.account }}</span>
+                </small>
+            </div>
+            <form action="{% url 'expense:delete_income' income.pk %}" method="post" class="delete-income-form" data-delete-amount="{{ income.amount }}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger" aria-label="Delete income from {{ income.source }}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/>
+                        <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/>
+                    </svg>
+                </button>
+            </form>
+        </li>
+        {% empty %}
+        <li class="list-group-item income-empty-item">No income records found.</li>
+        {% endfor %}
+    </ol>
+
+    {% if incomes %}
+    <form action="{% url 'expense:delete_all_incomes' %}" method="post" class="delete-all-income-form">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-delete">Delete All Income Records</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="modal fade" id="income-delete-modal" tabindex="-1" aria-labelledby="income-delete-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="income-delete-title">Delete income record?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="income-delete-message">Deleting this income will also subtract it from your budget.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger confirm-income-delete">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+<script src="{% static 'income_record.js' %}?v=20261210-1"></script>
+{% endblock %}
