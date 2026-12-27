@@ -8,11 +8,47 @@
     <link rel="icon" type="image/png" href="{% static 'brand_logo.png' %}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'app_layout.css' %}?v=20261227-1">
 </head>
 <body>
-    {% block content %}
-    {% endblock %}
+    <div class="app-shell">
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Main navigation">
+            <a class="sidebar-brand" href="{% url 'expense:dashboard' %}">
+                <img src="{% static 'brand_logo.png' %}" alt="">
+                <span>Spendly</span>
+            </a>
+            <nav class="sidebar-nav">
+                <a class="sidebar-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'expense:dashboard' %}">
+                    <span class="sidebar-icon" aria-hidden="true">⌂</span><span>Dashboard</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.url_name == 'inputs' %} active{% endif %}" href="{% url 'expense:inputs' %}">
+                    <span class="sidebar-icon" aria-hidden="true">＋</span><span>Add Transactions</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.url_name == 'income_record' %} active{% endif %}" href="{% url 'expense:income_record' %}">
+                    <span class="sidebar-icon" aria-hidden="true">↗</span><span>Income Records</span>
+                </a>
+                <a class="sidebar-link{% if request.resolver_match.url_name == 'expense' %} active{% endif %}" href="{% url 'expense:expense' %}">
+                    <span class="sidebar-icon" aria-hidden="true">↘</span><span>Expense Records</span>
+                </a>
+                <span class="sidebar-link sidebar-disabled" aria-disabled="true" title="Settings will be available in a future update">
+                    <span class="sidebar-icon" aria-hidden="true">⚙</span><span>Settings</span>
+                </span>
+            </nav>
+            <div class="sidebar-balance">
+                <span>Current balance</span>
+                <strong class="sidebar-budget">{{ budget_amount|default:0|floatformat:2 }} MMK</strong>
+            </div>
+        </aside>
+        <button class="sidebar-backdrop" type="button" aria-label="Close navigation" hidden></button>
+        <main class="app-main">
+            <button type="button" class="sidebar-toggle" aria-controls="app-sidebar" aria-expanded="false">
+                <span aria-hidden="true">☰</span> Menu
+            </button>
+            {% block content %}{% endblock %}
+        </main>
+    </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="{% static 'app_layout.js' %}?v=20261227-1"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

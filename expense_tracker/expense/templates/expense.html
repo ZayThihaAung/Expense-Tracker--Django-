@@ -10,7 +10,7 @@
 {% block content %}
 <div class="container">
     <div class="header-actions">
-        <a href="{% url 'expense:home' %}" class="home">← Back to home</a>
+        <a href="{% url 'expense:dashboard' %}" class="home">← Back to dashboard</a>
         <p class="expense-budget">Budget: <strong>{{ budget_amount|floatformat:2 }} MMK</strong></p>
     </div>
 

@@ -27,9 +27,27 @@ def _positive_amount(raw_amount, maximum):
     return amount
 
 
-def home(request):
+def dashboard(request):
     budget, _ = Budget.objects.get_or_create(pk=1)
-    return render(request, "home.html", {"budget_amount": budget.amount})
+    total_income = Income.objects.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+    total_expense = Expense.objects.aggregate(total=Sum("amount"))["total"] or Decimal("0.00")
+    recent_expenses = Expense.objects.order_by("-date", "-id")[:4]
+    recent_incomes = Income.objects.order_by("-date", "-id")[:4]
+    return render(
+        request,
+        "dashboard.html",
+        {
+            "budget_amount": budget.amount,
+            "total_income": total_income,
+            "total_expense": total_expense,
+            "recent_expenses": recent_expenses,
+            "recent_incomes": recent_incomes,
+            "comparison_data": {
+                "income": str(total_income),
+                "expense": str(total_expense),
+            },
+        },
+    )
 
 def expense(request):
     expenses = Expense.objects.order_by("-date", "-id")
@@ -55,9 +73,19 @@ def expense(request):
     )
 
 
-def income(request):
+def inputs(request):
     budget, _ = Budget.objects.get_or_create(pk=1)
-    return render(request, "income.html", {"budget_amount": budget.amount})
+    return render(
+        request,
+        "inputs.html",
+        {
+            "budget_amount": budget.amount,
+            "expense_categories": Expense.CATEGORY_CHOICES,
+            "payment_methods": Expense.PAYMENT_METHOD_CHOICES,
+            "income_categories": Income.CATEGORY_CHOICES,
+            "income_accounts": Income.ACCOUNT_CHOICES,
+        },
+    )
 
 
 def income_record(request):
@@ -103,7 +131,7 @@ def add_budget(request):
 @require_POST
 def reset_budget(request):
     Budget.objects.update_or_create(pk=1, defaults={"amount": Decimal("0.00")})
-    return redirect("expense:home")
+    return redirect("expense:dashboard")
 
 
 @require_POST

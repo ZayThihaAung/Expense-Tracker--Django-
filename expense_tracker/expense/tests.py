@@ -8,28 +8,37 @@ from .models import Budget, Expense, Income
 
 
 class ExpenseTrackerTests(TestCase):
-    def test_home_and_expense_pages_render(self):
-        self.assertEqual(self.client.get(reverse("expense:home")).status_code, 200)
+    def test_dashboard_and_expense_pages_render(self):
+        dashboard_response = self.client.get(reverse("expense:dashboard"))
+        self.assertEqual(dashboard_response.status_code, 200)
+        self.assertContains(dashboard_response, "Current Budget")
+        self.assertContains(dashboard_response, "Income vs. expenses")
+        self.assertEqual(self.client.get("/").status_code, 200)
         expense_response = self.client.get(reverse("expense:expense"))
         self.assertEqual(expense_response.status_code, 200)
         self.assertContains(expense_response, 'class="modal-dialog modal-dialog-centered"')
         self.assertContains(expense_response, 'name="refund-choice"')
 
-    def test_income_pages_render_and_are_linked_from_navigation(self):
-        home_response = self.client.get(reverse("expense:home"))
-        income_response = self.client.get(reverse("expense:income"))
+    def test_inputs_and_income_record_pages_render_from_sidebar(self):
+        dashboard_response = self.client.get(reverse("expense:dashboard"))
+        inputs_response = self.client.get(reverse("expense:inputs"))
         records_response = self.client.get(reverse("expense:income_record"))
 
-        self.assertEqual(income_response.status_code, 200)
+        self.assertEqual(inputs_response.status_code, 200)
         self.assertEqual(records_response.status_code, 200)
-        self.assertContains(home_response, reverse("expense:income_record"))
-        self.assertContains(income_response, reverse("expense:income_record"))
-        self.assertContains(income_response, "income.css")
-        self.assertContains(income_response, "income.js")
-        self.assertContains(income_response, reverse("expense:create_income"))
+        self.assertContains(dashboard_response, reverse("expense:inputs"))
+        self.assertContains(dashboard_response, reverse("expense:income_record"))
+        self.assertContains(inputs_response, reverse("expense:create_expense"))
+        self.assertContains(inputs_response, reverse("expense:create_income"))
+        self.assertContains(inputs_response, reverse("expense:add_budget"))
+        self.assertContains(inputs_response, "Add Transactions")
+        self.assertContains(inputs_response, "Settings")
         self.assertContains(records_response, "Income Records")
         self.assertContains(records_response, "income_record.js")
         self.assertContains(records_response, 'class="modal-dialog modal-dialog-centered"')
+
+    def test_old_home_and_income_entry_pages_are_removed(self):
+        self.assertEqual(self.client.get("/income/").status_code, 404)
 
     def test_expense_page_displays_current_budget(self):
         Budget.objects.create(pk=1, amount=Decimal("1000.00"))
@@ -64,17 +73,44 @@ class ExpenseTrackerTests(TestCase):
         self.assertEqual(second.json()["budget_amount"], "1500.50")
         self.assertNotIn("remaining_budget", second.json())
 
-    def test_home_navbar_displays_current_budget(self):
+    def test_dashboard_sidebar_displays_current_budget(self):
         Budget.objects.create(pk=1, amount=Decimal("1200.00"))
 
-        response = self.client.get(reverse("expense:home"))
+        response = self.client.get(reverse("expense:dashboard"))
 
         self.assertContains(
             response,
-            '<span class="init-budget" title="Budget">1200.00 MMK</span>',
+            '<strong class="sidebar-budget">1200.00 MMK</strong>',
             html=True,
         )
         self.assertNotContains(response, "Remaining budget")
+
+    def test_dashboard_shows_database_totals_and_only_four_recent_records(self):
+        Budget.objects.create(pk=1, amount=Decimal("600.00"))
+        for index in range(5):
+            Expense.objects.create(
+                name=f"Expense {index}",
+                amount=Decimal("100.00"),
+                date=f"2026-12-{index + 1:02d}",
+                category="Food",
+            )
+            Income.objects.create(
+                source=f"Income {index}",
+                amount=Decimal("200.00"),
+                date=f"2026-12-{index + 1:02d}",
+                category="Salary",
+            )
+
+        response = self.client.get(reverse("expense:dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["total_income"], Decimal("1000.00"))
+        self.assertEqual(response.context["total_expense"], Decimal("500.00"))
+        self.assertEqual(response.context["budget_amount"], Decimal("600.00"))
+        self.assertEqual(len(response.context["recent_incomes"]), 4)
+        self.assertEqual(len(response.context["recent_expenses"]), 4)
+        self.assertContains(response, "Income 4")
+        self.assertNotContains(response, "Income 0")
 
     def test_invalid_budget_is_rejected(self):
         response = self.client.post(reverse("expense:add_budget"), {"amount": "-10"})

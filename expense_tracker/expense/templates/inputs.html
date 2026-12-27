@@ -1,0 +1,192 @@
+{% extends "master.html" %}
+{% load static %}
+
+{% block title %}Spendly - Add Entry{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'inputs.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="entry-container">
+
+    <!-- Navigation Switcher (Pill Toggle) -->
+    <div class="switcher-wrapper">
+        <div class="toggle-container">
+            <button type="button" class="toggle-btn active" data-target="expense-panel">Expense</button>
+            <button type="button" class="toggle-btn" data-target="income-panel">Income</button>
+            <button type="button" class="toggle-btn" data-target="budget-panel">Budget</button>
+        </div>
+    </div>
+
+    <!-- Main Card Wrapper -->
+    <div class="entry-card">
+
+        <!-- ==============================================
+             1. EXPENSE FORM
+             ============================================== -->
+        <div id="expense-panel" class="form-panel active">
+            <form class="expense-form async-entry-form" id="expense-form" action="{% url 'expense:create_expense' %}" method="post" data-entry-type="expense" data-record-url="{% url 'expense:expense' %}">
+                {% csrf_token %}
+                <h5 class="title">Fill all inputs to record your expenses.</h5>
+
+                <div class="input-group mb-3">
+                    <span class="input-group-text">MMK</span>
+                    <div class="form-floating">
+                        <input type="number" class="form-control" id="exp-amount" name="amount" min="0.01" step="0.01" placeholder="Amount" required>
+                        <label for="exp-amount">Amount</label>
+                    </div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="exp-product" name="name" maxlength="100" placeholder="Product name" required>
+                    <label for="exp-product">Product name</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="exp-vendor" name="vendor" maxlength="100" placeholder="Store / Vendor">
+                    <label for="exp-vendor">Store / Vendor</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="exp-location" name="location" maxlength="200" placeholder="Geographic location">
+                    <label for="exp-location">Geographic location</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="exp-desc" name="description" placeholder="Description">
+                    <label for="exp-desc">Description</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="date" class="form-control" id="exp-date" name="date" placeholder="Date">
+                    <label for="exp-date">Date (defaults to today)</label>
+                </div>
+
+                <div class="dropdown-row">
+                    <input type="hidden" name="payment_method" class="payment-value" value="Cash">
+                    <div class="btn-group custom-dropdown" data-input-class="payment-value">
+                        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">Cash</button>
+                        <ul class="dropdown-menu">
+                            {% for value, label in payment_methods %}
+                            <li><a class="dropdown-item" href="#">{{ label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <input type="hidden" name="category" class="exp-category-value" value="Food">
+                    <div class="btn-group custom-dropdown" data-input-class="exp-category-value">
+                        <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Food</button>
+                        <ul class="dropdown-menu">
+                            {% for value, label in expense_categories %}
+                            <li><a class="dropdown-item" href="#">{{ label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn submit-btn">Submit Expense</button>
+                    <button type="reset" class="btn secondary-btn">Clear</button>
+                </div>
+                <div class="entry-feedback" role="status" aria-live="polite"></div>
+            </form>
+        </div>
+
+        <!-- ==============================================
+             2. INCOME FORM
+             ============================================== -->
+        <div id="income-panel" class="form-panel">
+            <form class="income-form async-entry-form" id="income-form" action="{% url 'expense:create_income' %}" method="post" data-entry-type="income" data-record-url="{% url 'expense:income_record' %}">
+                {% csrf_token %}
+                <h5 class="title">Fill all inputs to record your income.</h5>
+
+                <div class="input-group mb-3">
+                    <span class="input-group-text">MMK</span>
+                    <div class="form-floating">
+                        <input type="number" class="form-control" id="inc-amount" name="amount" min="0.01" step="0.01" placeholder="Amount" required>
+                        <label for="inc-amount">Amount</label>
+                    </div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="inc-source" name="source" maxlength="100" placeholder="Source" required>
+                    <label for="inc-source">Source</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="inc-desc" name="description" placeholder="Description">
+                    <label for="inc-desc">Description</label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="date" class="form-control" id="inc-date" name="date" placeholder="Date">
+                    <label for="inc-date">Date (defaults to today)</label>
+                </div>
+
+                <div class="dropdown-row">
+                    <input type="hidden" name="category" class="inc-category-value" value="Salary">
+                    <div class="btn-group custom-dropdown" data-input-class="inc-category-value">
+                        <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Salary</button>
+                        <ul class="dropdown-menu">
+                            {% for value, label in income_categories %}
+                            <li><a class="dropdown-item" href="#">{{ label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <input type="hidden" name="account" class="account-value" value="Cash">
+                    <div class="btn-group custom-dropdown" data-input-class="account-value">
+                        <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Cash</button>
+                        <ul class="dropdown-menu">
+                            {% for value, label in income_accounts %}
+                            <li><a class="dropdown-item" href="#">{{ label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn submit-btn">Submit Income</button>
+                    <button type="reset" class="btn secondary-btn">Clear</button>
+                </div>
+                <div class="entry-feedback" role="status" aria-live="polite"></div>
+            </form>
+        </div>
+
+        <!-- ==============================================
+             3. BUDGET FORM 
+             ============================================== -->
+        <div id="budget-panel" class="form-panel">
+            <form class="budget-form async-entry-form" id="budget-form" action="{% url 'expense:add_budget' %}" method="post" data-entry-type="budget">
+                {% csrf_token %}
+                <h5 class="title">Add to Budget</h5>
+                <p class="subtitle">Current Budget: <strong class="inputs-current-budget">{{ budget_amount|floatformat:2 }} MMK</strong></p>
+
+                <div class="input-group mb-3">
+                    <span class="input-group-text">MMK</span>
+                    <div class="form-floating">
+                        <input type="number" class="form-control" id="budget-input" name="amount" min="0.01" step="0.01" placeholder="Amount in MMK" required>
+                        <label for="budget-input">Amount in MMK</label>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn submit-btn">Add funds</button>
+                </div>
+                <div class="entry-feedback" role="status" aria-live="polite"></div>
+            </form>
+
+            <!-- Separate Reset Budget Form -->
+            <form action="{% url 'expense:reset_budget' %}" method="post" class="reset-budget-form">
+                {% csrf_token %}
+                <button type="submit" class="btn reset-btn-outline">Reset Budget</button>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'inputs.js' %}?v=20261227-1"></script>
+{% endblock %}

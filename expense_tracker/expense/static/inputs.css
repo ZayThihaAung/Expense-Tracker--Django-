@@ -1,0 +1,245 @@
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #F7F5F0 !important;
+    color: #111111;
+    margin: 0;
+    padding: 0;
+}
+
+.entry-container {
+    max-width: 720px;
+    margin: 40px auto;
+    padding: 0 20px 60px;
+}
+
+/* =========================================
+   PILL TOGGLE NAVIGATION (Matches Auth Page)
+   ========================================= */
+.switcher-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.toggle-container {
+    background-color: #EBE6DD;
+    border-radius: 30px;
+    display: flex;
+    padding: 4px;
+    width: 100%;
+    max-width: 420px;
+}
+
+.toggle-btn {
+    flex: 1;
+    border: none;
+    background: none;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 25px;
+    cursor: pointer;
+    color: #555555;
+    transition: all 0.2s ease;
+}
+
+.toggle-btn.active {
+    background-color: #FFFFFF;
+    color: #111111;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* =========================================
+   MAIN CARD & PANEL SWITCHING
+   ========================================= */
+.entry-card {
+    background-color: #FFFFFF;
+    border: 1px solid #EDEBE6;
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+}
+
+.form-panel {
+    display: none;
+}
+
+.form-panel.active {
+    display: block;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 20px;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #666666;
+    margin-top: -12px;
+    margin-bottom: 20px;
+}
+
+/* =========================================
+   FLOATING INPUTS & INPUT GROUPS
+   ========================================= */
+.form-control {
+    background-color: #FAF9F6 !important;
+    border: 1px solid #E2DED8 !important;
+    border-radius: 12px !important;
+    color: #111111 !important;
+}
+
+.form-control:focus {
+    background-color: #FFFFFF !important;
+    border-color: #2B7FFF !important;
+    box-shadow: 0 0 0 1px #2B7FFF !important;
+}
+
+.input-group .form-control {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+}
+
+.input-group-text {
+    background-color: #F1EDE6 !important;
+    border: 1px solid #E2DED8 !important;
+    border-right: none !important;
+    border-radius: 12px 0 0 12px !important;
+    color: #555555;
+    font-weight: 600;
+}
+
+.input-group > .form-floating {
+    flex: 1 1 auto;
+    width: 1%;
+}
+
+/* =========================================
+   DROPDOWNS
+   ========================================= */
+.dropdown-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    margin-bottom: 28px;
+}
+
+.custom-dropdown .btn {
+    background-color: #FFFFFF !important;
+    border: 1px solid #E2DED8 !important;
+    color: #111111 !important;
+    border-radius: 20px !important;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 20px !important;
+}
+
+.custom-dropdown .btn:hover {
+    background-color: #FAF9F6 !important;
+}
+
+/* =========================================
+   ACTION BUTTONS
+   ========================================= */
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.submit-btn {
+    background-color: #1E1B29 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 30px !important;
+    padding: 10px 28px !important;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.submit-btn:hover {
+    background-color: #2C293A !important;
+}
+
+.secondary-btn {
+    background-color: #FAF9F6 !important;
+    border: 1px solid #E2DED8 !important;
+    color: #111111 !important;
+    border-radius: 30px !important;
+    padding: 10px 24px !important;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.secondary-btn:hover {
+    background-color: #F1EDE6 !important;
+}
+
+.reset-budget-form {
+    margin-top: 12px;
+}
+
+.reset-btn-outline {
+    background-color: #FFFFFF !important;
+    border: 1px solid #F8B4B4 !important;
+    color: #D32F2F !important;
+    border-radius: 30px !important;
+    padding: 8px 22px !important;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.reset-btn-outline:hover {
+    background-color: #FDF2F2 !important;
+}
+
+.entry-feedback:empty {
+    display: none;
+}
+
+.entry-feedback {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+}
+
+.entry-feedback.success {
+    background: #E8F5ED;
+    color: #176B42;
+}
+
+.entry-feedback.error {
+    background: #FFF0EE;
+    color: #A12F2A;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .entry-card {
+        padding: 22px 18px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .submit-btn, .secondary-btn {
+        width: 100%;
+    }
+}

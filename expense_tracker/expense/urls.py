@@ -4,9 +4,9 @@ from . import views
 app_name = "expense"
 
 urlpatterns = [
-    path("", views.home, name="home"),
+    path("", views.dashboard, name="dashboard"),
+    path("inputs/", views.inputs, name="inputs"),
     path("expense/", views.expense, name="expense"),
-    path("income/", views.income, name="income"),
     path("income/records/", views.income_record, name="income_record"),
     path("budget/add/", views.add_budget, name="add_budget"),
     path("budget/reset/", views.reset_budget, name="reset_budget"),
