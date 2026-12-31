@@ -1,0 +1,156 @@
+{% extends "master.html" %}
+{% load static %}
+
+{% block title %}Spendly - User Information{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-wrapper">
+
+    <!-- Header Row -->
+    <div class="header-actions">
+        <a href="{% url 'expense:dashboard' %}" class="back-link">← Back to dashboard</a>
+        <form action="{% url 'expense:logout' %}" method="post" class="inline-form" onsubmit="return confirm('Are you sure you want to sign out?');">
+            {% csrf_token %}
+            <button type="submit" class="btn-signout">Sign out</button>
+        </form>
+    </div>
+
+    <h1 class="page-title">User Information</h1>
+    <p class="page-subtitle">Manage your account details, password, and data.</p>
+    {% if error %}<p class="profile-error" role="alert">{{ error }}</p>{% endif %}
+
+    <!-- Main Profile Card -->
+    <div class="profile-card-main">
+
+        <!-- Name-only Header (No Image Avatar) -->
+        <div class="user-banner">
+            <div class="initial-circle" id="user-initial">
+                {{ user.first_name|default:user.username|slice:":1"|upper }}
+            </div>
+            <div class="user-banner-text">
+                <h2 class="user-display-name" id="banner-name">
+                    {{ user.first_name|default:user.username }}
+                </h2>
+                <span class="user-email-label">{{ user.email }}</span>
+            </div>
+        </div>
+
+        <!-- Edit Account Form -->
+        <form action="{% url 'expense:update_profile' %}" method="post" class="account-form">
+            {% csrf_token %}
+
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="first-name-input" name="first_name"
+                       value="{{ user.first_name|default:user.username }}" placeholder="Name" required>
+                <label for="first-name-input">Name</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="email" class="form-control" id="email-input" name="email"
+                       value="{{ user.email }}" placeholder="Email" required>
+                <label for="email-input">Email</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="current-password-input" name="current_password"
+                       placeholder="Current password" autocomplete="current-password">
+                <label for="current-password-input">Current Password (required to change password)</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="password-input" name="new_password"
+                       placeholder="New password (leave blank to keep current)" autocomplete="new-password">
+                <label for="password-input">New Password (optional)</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input type="password" class="form-control" id="confirm-password-input" name="confirm_password"
+                       placeholder="Confirm new password" autocomplete="new-password">
+                <label for="confirm-password-input">Confirm New Password</label>
+            </div>
+
+            <button type="submit" class="btn-save">Save changes</button>
+        </form>
+
+        <!-- Danger Zone: Reset & Delete -->
+        <div class="danger-zone">
+            <h3 class="danger-title">Danger Zone</h3>
+            <p class="danger-desc">These actions are permanent and cannot be undone.</p>
+
+            <div class="danger-actions">
+                <button type="button" class="btn-danger-outline" id="open-reset-modal">
+                    Reset all information
+                </button>
+                <button type="button" class="btn-danger-solid" id="open-delete-modal">
+                    Delete account
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================
+     TWO-STEP CONFIRMATION MODAL: RESET DATA
+     ============================================== -->
+<div class="modal-backdrop-custom hide" id="reset-modal">
+    <div class="modal-box">
+        <div id="reset-step-1">
+            <h3>Reset all information?</h3>
+            <p>This will permanently erase all your recorded <strong>expenses, income, and budget</strong>. Your account login will stay active.</p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('reset-modal')">Cancel</button>
+                <button type="button" class="btn-modal-danger" onclick="goToStep2('reset')">Yes, continue</button>
+            </div>
+        </div>
+
+        <div id="reset-step-2" class="hide">
+            <h3>Final Confirmation</h3>
+            <p>To prevent accidental resets, please type <strong>RESET</strong> below to confirm.</p>
+            <form action="{% url 'expense:reset_all_data' %}" method="post">
+                {% csrf_token %}
+                <input type="text" class="form-control mb-3" id="reset-confirm-input" name="confirmation" placeholder="Type RESET" autocomplete="off" required>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-modal-cancel" onclick="closeModal('reset-modal')">Cancel</button>
+                    <button type="submit" class="btn-modal-danger" id="confirm-reset-btn" disabled>Reset everything</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==============================================
+     TWO-STEP CONFIRMATION MODAL: DELETE ACCOUNT
+     ============================================== -->
+<div class="modal-backdrop-custom hide" id="delete-modal">
+    <div class="modal-box">
+        <div id="delete-step-1">
+            <h3>Delete your account?</h3>
+            <p>This will permanently delete your profile along with <strong>all expenses, income, and budget data</strong>. You will not be able to recover it.</p>
+            <div class="modal-buttons">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal('delete-modal')">Cancel</button>
+                <button type="button" class="btn-modal-danger" onclick="goToStep2('delete')">Yes, continue</button>
+            </div>
+        </div>
+
+        <div id="delete-step-2" class="hide">
+            <h3>Final Confirmation</h3>
+            <p>To prevent accidental deletion, please type <strong>DELETE</strong> below to permanently remove your account.</p>
+            <form action="{% url 'expense:delete_account' %}" method="post">
+                {% csrf_token %}
+                <input type="text" class="form-control mb-3" id="delete-confirm-input" name="confirmation" placeholder="Type DELETE" autocomplete="off" required>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-modal-cancel" onclick="closeModal('delete-modal')">Cancel</button>
+                    <button type="submit" class="btn-modal-danger" id="confirm-delete-btn" disabled>Delete account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'script/profile.js' %}?v=20261230-1"></script>
+{% endblock %}

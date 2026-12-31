@@ -3,14 +3,25 @@
 
 {% block title %}Spendly - Dashboard{% endblock %}
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="dashboard-container">
     <header class="dashboard-header">
-        <h1 class="greeting-title">Dashboard</h1>
-        <p class="greeting-subtitle">A clear view of your current budget, income, and expenses.</p>
+        <div>
+            <h1 class="greeting-title">Dashboard</h1>
+            <p class="greeting-subtitle">A clear view of your current budget, income, and expenses.</p>
+        </div>
+
+        {% if user.is_authenticated %}
+        <a class="app-user" href="{% url 'expense:profile' %}" title="Open profile">
+            <span class="app-user-initial" aria-hidden="true">
+                {{ user.first_name|default:user.username|slice:":1"|upper }}
+            </span>
+            <span class="app-user-name">{{ user.first_name|default:user.username }}</span>
+        </a>
+        {% endif %}
     </header>
 
     <section class="summary-grid" aria-label="Financial summary">
@@ -94,5 +105,5 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<script src="{% static 'dashboard.js' %}?v=20261227-1"></script>
+<script src="{% static 'script/dashboard.js' %}?v=20261230-1"></script>
 {% endblock %}

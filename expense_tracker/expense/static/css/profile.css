@@ -1,0 +1,289 @@
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #F7F5F0 !important;
+    color: #111111;
+    margin: 0;
+    padding: 0;
+}
+
+.profile-wrapper {
+    max-width: 600px;
+    margin: 40px auto;
+    padding: 0 20px 60px;
+}
+
+/* Header Actions */
+.header-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.back-link {
+    color: #8C6D53;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.inline-form {
+    margin: 0;
+}
+
+.btn-signout {
+    background-color: #FFFFFF;
+    border: 1px solid #E2DED8;
+    color: #111111;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-signout:hover {
+    background-color: #FAF9F6;
+}
+
+/* Titles */
+.page-title {
+    font-size: 32px;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 6px;
+}
+
+.page-subtitle {
+    font-size: 15px;
+    color: #666666;
+    margin-bottom: 24px;
+}
+
+.profile-error {
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: #FFF0EE;
+    color: #A12F2A;
+}
+
+/* Main Card */
+.profile-card-main {
+    background-color: #FFFFFF;
+    border: 1px solid #EDEBE6;
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
+}
+
+/* Name-only User Banner */
+.user-banner {
+    background-color: #FAF9F6;
+    border: 1px solid #EDEBE6;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 26px;
+}
+
+.initial-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: #1E1B29;
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: 700;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.user-display-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111111;
+    margin: 0 0 2px;
+}
+
+.user-email-label {
+    font-size: 14px;
+    color: #666666;
+}
+
+/* Floating Form Inputs */
+.form-control {
+    background-color: #FAF9F6 !important;
+    border: 1px solid #E2DED8 !important;
+    border-radius: 12px !important;
+    color: #111111 !important;
+}
+
+.form-control:focus {
+    background-color: #FFFFFF !important;
+    border-color: #2B7FFF !important;
+    box-shadow: 0 0 0 1px #2B7FFF !important;
+}
+
+.btn-save {
+    width: 100%;
+    background-color: #1E1B29;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 30px;
+    padding: 13px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background-color 0.2s;
+}
+
+.btn-save:hover {
+    background-color: #2C293A;
+}
+
+/* Danger Zone */
+.danger-zone {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #EDEBE6;
+}
+
+.danger-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #D32F2F;
+    margin-bottom: 4px;
+}
+
+.danger-desc {
+    font-size: 13px;
+    color: #666666;
+    margin-bottom: 16px;
+}
+
+.danger-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-danger-outline {
+    flex: 1;
+    background-color: #FFFFFF;
+    border: 1px solid #F8B4B4;
+    color: #D32F2F;
+    border-radius: 30px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-danger-outline:hover {
+    background-color: #FDF2F2;
+}
+
+.btn-danger-solid {
+    flex: 1;
+    background-color: #D32F2F;
+    border: none;
+    color: #FFFFFF;
+    border-radius: 30px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-danger-solid:hover {
+    background-color: #B71C1C;
+}
+
+/* Custom Confirmation Modals */
+.hide {
+    display: none !important;
+}
+
+.modal-backdrop-custom {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(17, 17, 17, 0.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.modal-box {
+    background-color: #FFFFFF;
+    border: 1px solid #EDEBE6;
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+}
+
+.modal-box h3 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 10px;
+}
+
+.modal-box p {
+    font-size: 14px;
+    color: #555555;
+    margin-bottom: 20px;
+    line-height: 1.5;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn-modal-cancel {
+    background-color: #FAF9F6;
+    border: 1px solid #E2DED8;
+    color: #111111;
+    border-radius: 24px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-modal-danger {
+    background-color: #D32F2F;
+    border: none;
+    color: #FFFFFF;
+    border-radius: 24px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-modal-danger:disabled {
+    background-color: #E5A5A5;
+    cursor: not-allowed;
+}

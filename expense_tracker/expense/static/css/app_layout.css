@@ -104,6 +104,52 @@ body {
     padding: 30px clamp(18px, 3vw, 42px);
 }
 
+.auth-page .app-topbar {
+    display: none;
+}
+
+.app-topbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    min-height: 42px;
+    margin-bottom: 18px;
+}
+
+.app-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(280px, 45vw);
+    color: #191820;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.app-user:hover {
+    color: #51466F;
+}
+
+.app-user-initial {
+    display: inline-flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #1E1B29;
+    color: #FFFFFF;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.app-user-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .sidebar-toggle,
 .sidebar-backdrop {
     display: none;
@@ -123,6 +169,11 @@ body {
     .app-main {
         margin-left: 0;
         padding: 16px;
+    }
+
+    .app-topbar {
+        justify-content: space-between;
+        margin-bottom: 16px;
     }
 
     .sidebar-toggle {

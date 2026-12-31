@@ -4,6 +4,12 @@ from . import views
 app_name = "expense"
 
 urlpatterns = [
+    path("login/", views.login_view, name="login"),
+    path("logout/", views.logout_view, name="logout"),
+    path("profile/", views.profile, name="profile"),
+    path("profile/update/", views.update_profile, name="update_profile"),
+    path("profile/reset-data/", views.reset_all_data, name="reset_all_data"),
+    path("profile/delete-account/", views.delete_account, name="delete_account"),
     path("", views.dashboard, name="dashboard"),
     path("inputs/", views.inputs, name="inputs"),
     path("expense/", views.expense, name="expense"),

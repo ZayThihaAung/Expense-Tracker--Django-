@@ -1,7 +1,15 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 
 class Budget(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="budget",
+    )
     amount = models.DecimalField(max_digits=16, decimal_places=2, default=0)
 
     def __str__(self):
@@ -23,6 +31,13 @@ class Expense(models.Model):
         ("Bank Transfer", "Bank Transfer"),
     ]
 
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="expenses",
+    )
     name = models.CharField(max_length=100)
     vendor = models.CharField(max_length=100, blank=True, default="")
     location = models.CharField(max_length=200, blank=True, default="")
@@ -55,6 +70,13 @@ class Income(models.Model):
         ("Credit / Debit Card", "Credit / Debit Card"),
     ]
 
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="incomes",
+    )
     source = models.CharField(max_length=100)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     date = models.DateField()

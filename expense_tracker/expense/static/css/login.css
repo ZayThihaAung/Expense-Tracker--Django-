@@ -7,10 +7,22 @@
 
 body {
   background-color: #f7f5f0; /* Off-white background matching the photo */
-  display: flex;
-  justify-content: center;
-  align-items: center;
    min-height: 100vh;
+}
+
+.auth-page .app-sidebar,
+.auth-page .sidebar-toggle,
+.auth-page .sidebar-backdrop {
+  display: none !important;
+}
+
+.auth-page .app-main {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 20px;
 }
 
 /* Auth Container Card */

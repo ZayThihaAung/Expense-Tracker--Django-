@@ -2,7 +2,7 @@
 
 Spendly is a Django web application for tracking a budget, expenses, and income. It provides forms for recording transactions and pages for reviewing and analyzing expense and income records.
 
-> **Current limitation:** The application is currently a single-user prototype. It does not yet have user registration, login, or per-user data isolation. Budget, expense, and income records are shared by the application database. Do not deploy it for multiple users or store multiple people's financial information until authentication and data ownership are implemented.
+> **Development status:** Email/password authentication and per-user financial data isolation are implemented. The project still uses Django development settings and SQLite by default; review deployment security, database backups, and hosting configuration before exposing it publicly.
 
 ## Features
 
@@ -13,6 +13,9 @@ Spendly is a Django web application for tracking a budget, expenses, and income.
 - Record income by source, amount, category, account, date, and optional description.
 - View income records, filter them by category, and compare category totals in a chart.
 - Keep transaction data in the Django database (SQLite by default).
+- Create an account and securely manage profile information.
+- Keep each user's budget, income, and expenses separate.
+- Reset financial data or delete an account from the profile page.
 - Responsive interface styled with Bootstrap and project CSS.
 
 ## Technology
@@ -44,10 +47,13 @@ py -m venv .venv
 python -m pip install "Django==6.1.3"
 cd .\expense_tracker
 python manage.py migrate
+python manage.py bootstrap_account
 python manage.py runserver
 ```
 
-Open <http://127.0.0.1:8000/> in your browser.
+The first-account command asks for a password interactively and associates existing unowned financial data with the initial account. Choose a new password at the prompt; passwords are not stored in source code or migrations. Then open <http://127.0.0.1:8000/> and sign in.
+
+After the initial account is created, new users can register from the sign-in page.
 
 If PowerShell prevents virtual environment activation, run the commands using the virtual environment's Python directly:
 
@@ -117,12 +123,11 @@ expense_tracker/
 
 ## Future: multi-user authentication
 
-Multi-user support is planned, but it is not implemented yet. A safe implementation will need more than adding a login page:
+The first version of multi-user support is implemented. Before production deployment:
 
-1. Add registration, login, logout, and password reset flows using Django's authentication system.
-2. Associate each user's budget, expenses, and income with that user (or give each user an isolated account/budget model).
-3. Filter every read, update, and delete operation by the authenticated user; enforce authorization in the server-side views.
-4. Add tests proving that one user cannot view or modify another user's records.
-5. Review deployment security settings, secrets, HTTPS, and database backups before making the application publicly available.
+1. Configure production secret keys, `DEBUG=False`, allowed hosts, HTTPS, and secure cookies.
+2. Select a production database and establish encrypted, tested backups.
+3. Add a password-reset flow and any required email verification.
+4. Review privacy, data retention, and account-recovery requirements.
 
-Until then, run this project only as a local, single-user development application. Django's development server and the current development settings are not suitable for production.
+The Django development server and current development settings are not suitable for production.
