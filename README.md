@@ -31,7 +31,7 @@ Spendly is a Django web application for tracking a budget, expenses, and income.
 - Python version supported by the installed Django release.
 - pip
 
-The project currently has no dependency manifest. The setup command below installs the Django version used by this project.
+The deployment dependencies are listed in `expense_tracker/requirements.txt`.
 
 ## Run locally
 
@@ -44,14 +44,15 @@ From the repository root:
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install "Django==6.1.3"
+python -m pip install -r .\expense_tracker\requirements.txt
 cd .\expense_tracker
 python manage.py migrate
-python manage.py bootstrap_account
+# Optional: only for legacy unowned data when no initial account exists.
+# python manage.py bootstrap_account
 python manage.py runserver
 ```
 
-The first-account command asks for a password interactively and associates existing unowned financial data with the initial account. Choose a new password at the prompt; passwords are not stored in source code or migrations. Then open <http://127.0.0.1:8000/> and sign in.
+The optional bootstrap command asks for a password interactively and assigns existing unowned financial data to the initial account. Do not run it if the account already exists. Then open <http://127.0.0.1:8000/> and sign in or register.
 
 After the initial account is created, new users can register from the sign-in page.
 
@@ -100,7 +101,7 @@ To see which migrations have been applied:
 python manage.py showmigrations
 ```
 
-The local SQLite database is `expense_tracker/db.sqlite3`. Back it up before making database or migration changes, and do not share it if it contains private financial data.
+The local SQLite database is `expense_tracker/db.sqlite3`. It stays on your computer and is excluded from Git. Back it up before database changes, and do not share it if it contains private financial data.
 
 ## Tests and checks
 
@@ -110,6 +111,49 @@ From the `expense_tracker` directory:
 python manage.py test expense
 python manage.py check
 ```
+
+## Deploy to Vercel
+
+The Django project root is the `expense_tracker` directory that contains
+`manage.py`. When importing this repository into Vercel, set **Root Directory**
+to `expense_tracker`. Vercel detects the Django WSGI application from
+`manage.py` and `WSGI_APPLICATION`; no custom `vercel.json` is required for
+this layout.
+
+Before deploying:
+
+1. Provision a persistent PostgreSQL database and make its connection URL
+   available to the deployment as `DATABASE_URL`. The app intentionally refuses
+   to start on Vercel without this variable; SQLite on a function is not durable.
+2. Set `DJANGO_SECRET_KEY` to a newly generated, private value. Never use the
+   local development fallback in production.
+3. Set `DJANGO_ALLOWED_HOSTS` to the Vercel hostname and any custom domain,
+   comma-separated and without schemes. Set `DJANGO_CSRF_TRUSTED_ORIGINS` to
+   those HTTPS origins, comma-separated (for example,
+   `https://spendly.example.com`).
+4. Set `DJANGO_DEBUG=False` in Vercel. Secure session and CSRF cookies are
+   enabled whenever debug mode is off. `VERCEL_URL` is also included
+   automatically when Vercel provides it.
+   Django redirects HTTP to HTTPS and enables HSTS in production settings;
+   Vercel must pass the original HTTPS protocol to the app.
+5. Apply migrations against the production database once, after configuring
+   `DATABASE_URL` for that database:
+
+   ```powershell
+   python manage.py migrate
+   ```
+
+   Do not point this command at your local database by accident. The app's
+   signup page can create the first production account. Use
+   `bootstrap_account` only when intentionally assigning pre-existing,
+   unowned database rows; it is not required for a fresh database.
+6. Verify sign-in, signup, transaction creation, account isolation, and static
+   assets on the deployed URL. Keep the local `db.sqlite3` as a private backup;
+   it is excluded from Git and is not the production database.
+
+The Python version is pinned in `.python-version`. Vercel collects Django static
+files during its build because `STATIC_ROOT` is configured in the project
+settings.
 
 ## Project layout
 
